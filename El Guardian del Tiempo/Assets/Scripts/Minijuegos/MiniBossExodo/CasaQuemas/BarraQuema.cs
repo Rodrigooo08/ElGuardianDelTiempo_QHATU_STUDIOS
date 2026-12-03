@@ -9,6 +9,8 @@ public class BarraQuema : MonoBehaviour
     // Porcentaje de 0 a 100.
     public float Porcentaje { get; private set; }
 
+    public IReadOnlyList<CasaQuemable> Casas => casas;
+
     public event Action<float> AlCambiarPorcentaje;
 
     private void OnEnable()
