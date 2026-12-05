@@ -9,11 +9,25 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
     [SerializeField] private Color colorEncendida = new Color(1f, 0.45f, 0.1f);
 
     [Header("Reglas")]
-    [SerializeField] private float esperaParaReencender = 2f;
+    [Tooltip("Segundos que hay que mantener F para encenderla.")]
+    [SerializeField] private float tiempoParaEncender = 1.2f;
+    [Tooltip("Espera después de que el agua la apaga, antes de poder empezar a encenderla.")]
+    [SerializeField] private float esperaParaReencender = 0.5f;
+
+    [Header("Barra de encendido (opcional)")]
+    [SerializeField] private GameObject barraProgreso;
+    [SerializeField] private Transform relleno;
+    [SerializeField] private float anchoBarra = 1.2f;
+    [SerializeField] private float altoBarra = 0.15f;
 
     private float momentoReencendidoPermitido;
+    private float segundosMantenidos;
+    private InteractuadorRolly encendedor;
 
     public bool EstaEncendida { get; private set; }
+
+    public float ProgresoEncendido =>
+        tiempoParaEncender > 0f ? Mathf.Clamp01(segundosMantenidos / tiempoParaEncender) : 0f;
 
     public event Action<CasaQuemable> AlCambiarEstado;
 
@@ -24,11 +38,55 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
     private void Awake()
     {
         AplicarAspecto();
+        ActualizarBarra();
+    }
+
+    private void OnDisable()
+    {
+        CancelarEncendido();
+    }
+
+    private void Update()
+    {
+        if (encendedor == null) return;
+
+        bool sigueEncendiendo = encendedor.isActiveAndEnabled
+            && encendedor.TeclaFMantenida
+            && object.ReferenceEquals(encendedor.CercanoParaF, this)
+            && !EstaEncendida;
+
+        if (!sigueEncendiendo)
+        {
+            CancelarEncendido();
+            return;
+        }
+
+        segundosMantenidos += Time.deltaTime;
+        ActualizarBarra();
+
+        if (segundosMantenidos >= tiempoParaEncender)
+        {
+            CancelarEncendido();
+            Encender();
+        }
     }
 
     public void Interactuar(GameObject interactuador)
     {
-        Encender();
+        if (!PuedeInteractuar || encendedor != null) return;
+
+        if (tiempoParaEncender <= 0f)
+        {
+            Encender();
+            return;
+        }
+
+        if (interactuador.TryGetComponent(out InteractuadorRolly rolly))
+        {
+            encendedor = rolly;
+            segundosMantenidos = 0f;
+            ActualizarBarra();
+        }
     }
 
     public void Encender()
@@ -39,7 +97,7 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
         AlCambiarEstado?.Invoke(this);
     }
 
-    // La va a usar la criatura de Wazard (DEV-003).
+    // La usa la criatura de Wazard.
     public void Apagar()
     {
         if (!EstaEncendida) return;
@@ -49,13 +107,21 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
         AlCambiarEstado?.Invoke(this);
     }
 
-    // Deja la casa como al principio, sin espera.
-    public void Reiniciar()
+    // Deja la casa encendida, como al empezar la pelea o una ronda.
+    public void ReiniciarEncendida()
     {
-        EstaEncendida = false;
+        CancelarEncendido();
+        EstaEncendida = true;
         momentoReencendidoPermitido = 0f;
         AplicarAspecto();
         AlCambiarEstado?.Invoke(this);
+    }
+
+    private void CancelarEncendido()
+    {
+        encendedor = null;
+        segundosMantenidos = 0f;
+        ActualizarBarra();
     }
 
     private void AplicarAspecto()
@@ -64,5 +130,21 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
         {
             dibujo.color = EstaEncendida ? colorEncendida : colorApagada;
         }
+    }
+
+    private void ActualizarBarra()
+    {
+        if (barraProgreso == null || relleno == null) return;
+
+        bool visible = encendedor != null;
+        barraProgreso.SetActive(visible);
+        if (!visible) return;
+
+        float progreso = ProgresoEncendido;
+        relleno.localScale = new Vector3(anchoBarra * progreso, altoBarra, 1f);
+        relleno.localPosition = new Vector3(
+            -anchoBarra * 0.5f + anchoBarra * progreso * 0.5f,
+            relleno.localPosition.y,
+            relleno.localPosition.z);
     }
 }

@@ -12,6 +12,15 @@ public class InteractuadorRolly : MonoBehaviour
     // Los usará la UI más adelante para mostrar "Presioná E" o "Presioná F".
     public IInteractuableNivelBoss CercanoParaE { get; private set; }
     public IInteractuableNivelBoss CercanoParaF { get; private set; }
+    public bool TeclaFMantenida
+    {
+        get
+        {
+            bool teclado = Keyboard.current != null && Keyboard.current.fKey.isPressed;
+            bool mando = Gamepad.current != null && Gamepad.current.buttonEast.isPressed;
+            return teclado || mando;
+        }
+    }
 
     private void Awake()
     {

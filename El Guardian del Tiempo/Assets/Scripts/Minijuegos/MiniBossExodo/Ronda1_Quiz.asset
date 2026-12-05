@@ -15,19 +15,53 @@ MonoBehaviour:
   id: 
   preguntasPorTanda: 3
   bancoDePreguntas:
-  - enunciado: 
-    opciones: []
+  - enunciado: "En 1812, \xBFqui\xE9n avanzaba hacia Jujuy desde el Alto Per\xFA?"
+    opciones:
+    - "El ej\xE9rcito realista, leal a la Corona espa\xF1ola"
+    - "Un ej\xE9rcito paraguayo"
+    - Tropas francesas
     indiceCorrecta: 0
-    explicacion: 
-  - enunciado: 
-    opciones: []
+    explicacion: "Los realistas, al mando de P\xEDo Trist\xE1n, ven\xEDan desde el
+      norte y eran mucho m\xE1s numerosos que el Ej\xE9rcito del Norte."
+  - enunciado: "\xBFQu\xE9 estrategia us\xF3 Belgrano para frenar a ese ej\xE9rcito?"
+    opciones:
+    - Tierra arrasada
+    - "Guerra rel\xE1mpago"
+    - Asedio a la ciudad
     indiceCorrecta: 0
-    explicacion: 
-  - enunciado: 
-    opciones: []
+    explicacion: "Consist\xEDa en no dejar nada \xFAtil al enemigo: alimentos, animales,
+      casas ni objetos de valor."
+  - enunciado: "\xBFQu\xE9 le orden\xF3 el gobierno de Buenos Aires a Belgrano?"
+    opciones:
+    - "Retirarse hasta C\xF3rdoba"
+    - Atacar Salta de inmediato
+    - Rendirse
     indiceCorrecta: 0
-    explicacion: 
-  - enunciado: 
-    opciones: []
+    explicacion: "Belgrano desobedeci\xF3 esa orden y decidi\xF3 esperar al enemigo
+      en Tucum\xE1n"
+  - enunciado: "\xBFQu\xE9 d\xEDa de 1812 public\xF3 Belgrano el bando que ordenaba
+      dejar Jujuy?"
+    opciones:
+    - El 29 de julio
+    - El 25 de mayo
+    - El 9 de julio
     indiceCorrecta: 0
-    explicacion: 
+    explicacion: "El bando del 29 de julio ped\xEDa evacuar la ciudad y no dejar
+      nada que el enemigo pudiera usar."
+  - enunciado: "Seg\xFAn el bando, \xBFqu\xE9 deb\xEDa pasar con lo que no se pod\xEDa
+      llevar?"
+    opciones:
+    - "Se destru\xEDa para que no lo aprovechara el enemigo"
+    - Se dejaba a cargo del Cabildo
+    - "Se vend\xEDa al ej\xE9rcito realista"
+    indiceCorrecta: 0
+    explicacion: "Lo que no pod\xEDa transportarse se destru\xEDa, para que los realistas
+      no encontraran refugio ni recursos."
+  - enunciado: "\xBFQu\xE9 amenaza ten\xEDa el bando para quien no obedeciera?"
+    opciones:
+    - Ser considerado traidor a la Patria
+    - Perder el derecho a votar
+    - "No recibir ning\xFAn castigo"
+    indiceCorrecta: 0
+    explicacion: "Belgrano ped\xEDa armas, ganado y cosechas, y advert\xEDa que quien
+      no cumpliera ser\xEDa tratado como traidor."

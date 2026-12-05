@@ -29,6 +29,8 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     [Header("Disparo")]
     [SerializeField] private float tiempoAviso = 0.8f;
     [SerializeField] private float tiempoDescanso = 3f;
+    [Tooltip("Espera hasta el primer ataque, al empezar la pelea o al volver tras el quiz.")]
+    [SerializeField] private float tiempoPrimerDisparo = 1.5f;
     [SerializeField] private int disparosPorRafaga = 1;
     [SerializeField] private float pausaEntreDisparos = 0.5f;
     [SerializeField] private float alturaMarcador = 1.2f;
@@ -202,14 +204,16 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
     private IEnumerator RutinaPrincipal()
     {
+        float espera = tiempoPrimerDisparo; // el primer ataque llega antes que los siguientes
         while (true)
         {
-            float finDelDescanso = Time.time + tiempoDescanso;
-            while (Time.time < finDelDescanso)
+            float finDeLaEspera = Time.time + espera;
+            while (Time.time < finDeLaEspera)
             {
                 Mover();
                 yield return null;
             }
+            espera = tiempoDescanso;
 
             objetivosDeLaRafaga.Clear();
             for (int i = 0; i < disparosPorRafaga; i++)

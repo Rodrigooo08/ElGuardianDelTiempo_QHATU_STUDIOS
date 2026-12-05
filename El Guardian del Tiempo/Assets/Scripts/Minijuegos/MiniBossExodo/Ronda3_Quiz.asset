@@ -14,4 +14,54 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RondaQuizBoss
   id: 
   preguntasPorTanda: 3
-  bancoDePreguntas: []
+  bancoDePreguntas:
+  - enunciado: "\xBFCu\xE1ndo fue la batalla de Tucum\xE1n?"
+    opciones:
+    - El 24 de septiembre de 1812
+    - El 20 de febrero de 1813
+    - El 9 de julio de 1816
+    indiceCorrecta: 0
+    explicacion: "Fue la victoria que sigui\xF3 al \xC9xodo: el ej\xE9rcito de Belgrano
+      enfrent\xF3 a los realistas, que eran m\xE1s numerosos."
+  - enunciado: "\xBFQu\xE9 logr\xF3 la victoria de Tucum\xE1n?"
+    opciones:
+    - Detuvo el avance realista hacia el sur
+    - "Declar\xF3 la independencia"
+    - "Termin\xF3 la guerra"
+    indiceCorrecta: 0
+    explicacion: "Fren\xF3 la ofensiva realista. Muchos historiadores creen que salv\xF3
+      a la Revoluci\xF3n en un momento muy fr\xE1gil."
+  - enunciado: "En febrero de 1813, Belgrano gan\xF3 otra batalla importante. \xBFCu\xE1l?"
+    opciones:
+    - Salta
+    - Ayohuma
+    - Huaqui
+    indiceCorrecta: 0
+    explicacion: "Tras Tucum\xE1n lleg\xF3 la victoria de Salta, el 20 de febrero
+      de 1813."
+  - enunciado: "\xBFQu\xE9 le regal\xF3 Belgrano al pueblo de Jujuy en 1813 como
+      agradecimiento?"
+    opciones:
+    - 'Una bandera: la Bandera de la Libertad Civil'
+    - "Un monumento de m\xE1rmol"
+    - "Un ca\xF1\xF3n"
+    indiceCorrecta: 0
+    explicacion: "La entreg\xF3 al Cabildo de Jujuy el 25 de mayo de 1813, en reconocimiento
+      al sacrificio del pueblo."
+  - enunciado: "\xBFQu\xE9 se hace cada a\xF1o junto al r\xEDo Xibi-Xibi para recordar
+      el \xC9xodo?"
+    opciones:
+    - "Se levantan chozas y se las quema de forma simb\xF3lica"
+    - Se hace una carrera de barcos
+    - "Se plantan \xE1rboles"
+    indiceCorrecta: 0
+    explicacion: Jujuy recuerda la partida con chozas de madera y paja, y con una
+      marcha a pie.
+  - enunciado: "\xBFQu\xE9 ideas representa la Bandera de la Libertad Civil?"
+    opciones:
+    - "Libertad civil, soberan\xEDa popular y fin del absolutismo"
+    - El poder de los reyes
+    - "La uni\xF3n con Espa\xF1a"
+    indiceCorrecta: 0
+    explicacion: "Representa el Estado de derecho y la soberan\xEDa del pueblo frente
+      al absolutismo mon\xE1rquico."

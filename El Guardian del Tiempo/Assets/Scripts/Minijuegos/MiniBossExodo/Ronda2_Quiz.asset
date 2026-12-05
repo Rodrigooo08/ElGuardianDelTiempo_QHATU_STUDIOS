@@ -14,4 +14,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RondaQuizBoss
   id: 
   preguntasPorTanda: 3
-  bancoDePreguntas: []
+  bancoDePreguntas:
+  - enunciado: "\xBFQu\xE9 fecha se recuerda como el \xC9xodo Juje\xF1o?"
+    opciones:
+    - El 23 de agosto de 1812
+    - El 25 de mayo de 1810
+    - El 9 de julio de 1816
+    indiceCorrecta: 0
+    explicacion: "Cada 23 de agosto se recuerda el \xC9xodo, aunque la partida del
+      pueblo se extendi\xF3 durante varios d\xEDas."
+  - enunciado: "\xBFHacia qu\xE9 ciudad march\xF3 el pueblo juje\xF1o?"
+    opciones:
+    - "Tucum\xE1n"
+    - "C\xF3rdoba"
+    - Buenos Aires
+    indiceCorrecta: 0
+    explicacion: "Marcharon hacia San Miguel de Tucum\xE1n, mucho m\xE1s al sur,
+      junto al Ej\xE9rcito del Norte."
+  - enunciado: "Seg\xFAn la historiadora Ana Teruel, \xBFqui\xE9nes salieron mayormente
+      con las tropas de Belgrano?"
+    opciones:
+    - "Los sectores m\xE1s pobres"
+    - "Los comerciantes m\xE1s ricos"
+    - Los soldados realistas
+    indiceCorrecta: 0
+    explicacion: "Teruel explica que no toda la regi\xF3n era patriota: la mayor\xEDa
+      de quienes partieron eran gente humilde."
+  - enunciado: "El 3 de septiembre, camino a Tucum\xE1n, la retaguardia gan\xF3 un
+      combate. \xBFC\xF3mo se llam\xF3?"
+    opciones:
+    - Las Piedras
+    - Vilcapugio
+    - Suipacha
+    indiceCorrecta: 0
+    explicacion: "En Las Piedras, el coronel D\xEDaz V\xE9lez venci\xF3 a dos columnas
+      realistas y subi\xF3 la moral del ej\xE9rcito."
+  - enunciado: "Belgrano y el jefe realista P\xEDo Trist\xE1n se conoc\xEDan de antes.
+      \xBFDe d\xF3nde?"
+    opciones:
+    - "De estudiar en Salamanca, Espa\xF1a"
+    - De una batalla anterior
+    - De trabajar en Buenos Aires
+    indiceCorrecta: 0
+    explicacion: "Los dos hab\xEDan estudiado en la Universidad de Salamanca, aunque
+      terminaron en bandos opuestos."
+  - enunciado: "\xBFPor qu\xE9 los realistas no le perdonaron a Belgrano su bando?"
+    opciones:
+    - Por ordenar dejar la tierra arrasada
+    - Por no pagar una deuda
+    - "Por enga\xF1arlos en una batalla"
+    indiceCorrecta: 0
+    explicacion: "El propio Trist\xE1n escribi\xF3 que Belgrano era imperdonable
+      por el bando del 29 de julio."

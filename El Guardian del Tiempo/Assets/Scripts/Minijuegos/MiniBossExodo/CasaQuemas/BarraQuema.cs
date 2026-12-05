@@ -43,7 +43,7 @@ public class BarraQuema : MonoBehaviour
     {
         foreach (CasaQuemable casa in casas)
         {
-            casa.Reiniciar();
+            casa.ReiniciarEncendida();
         }
         Recalcular();
     }
