@@ -22,6 +22,8 @@ public class GestorQuizBoss : MonoBehaviour
     private int totalDeLaTanda;
     private bool quizActivo;
     private bool esperandoContinuar;
+    private readonly Dictionary<RondaQuizBoss, HashSet<int>> preguntasYaMostradas =
+        new Dictionary<RondaQuizBoss, HashSet<int>>();
 
     public int IndiceRonda { get; private set; }
 
@@ -35,6 +37,7 @@ public class GestorQuizBoss : MonoBehaviour
         IndiceRonda = 0;
         quizActivo = false;
         esperandoContinuar = false;
+        preguntasYaMostradas.Clear();
 
         criatura.AlIniciarQuiz += IniciarQuiz;
         panel.AlElegirOpcion += ProcesarRespuesta;
@@ -78,8 +81,17 @@ public class GestorQuizBoss : MonoBehaviour
             return;
         }
 
+        if (!preguntasYaMostradas.TryGetValue(ronda, out HashSet<int> yaMostradas))
+        {
+            yaMostradas = new HashSet<int>();
+            preguntasYaMostradas[ronda] = yaMostradas;
+        }
+
         pendientes.Clear();
-        pendientes.AddRange(ronda.SortearTanda());
+        foreach (int indice in ronda.SortearIndices(yaMostradas))
+        {
+            pendientes.Add(ronda.bancoDePreguntas[indice]);
+        }
         totalDeLaTanda = pendientes.Count;
 
         quizActivo = true;
@@ -117,14 +129,14 @@ public class GestorQuizBoss : MonoBehaviour
 
         if (posicionElegida == posicionCorrecta)
         {
-            panel.MostrarResultado(true, "", "");
+            panel.MostrarResultado(true, posicionElegida, posicionCorrecta, "", "");
         }
         else
         {
             // Pasa al final de la fila para que vuelva a aparecer.
             pendientes.Add(preguntaActual);
             string respuestaCorrecta = preguntaActual.opciones[preguntaActual.indiceCorrecta];
-            panel.MostrarResultado(false, respuestaCorrecta, preguntaActual.explicacion);
+            panel.MostrarResultado(false, posicionElegida, posicionCorrecta, respuestaCorrecta, preguntaActual.explicacion);
         }
     }
 
