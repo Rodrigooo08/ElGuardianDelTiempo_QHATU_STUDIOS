@@ -62,6 +62,15 @@ public class GestorArena : MonoBehaviour
 
         alSalir.Invoke();
     }
+    // Derrota en el mini boss: se apaga y se vuelve a encender la arena, y Rolly vuelve a empezar.
+    public void ReiniciarArena()
+    {
+        if (!EstaEnArena || !ReferenciasValidas()) return;
+
+        arenaRaiz.SetActive(false);
+        arenaRaiz.SetActive(true);
+        ColocarRollyArenaEnAparicion();
+    }
 
     private void ColocarRollyArenaEnAparicion()
     {

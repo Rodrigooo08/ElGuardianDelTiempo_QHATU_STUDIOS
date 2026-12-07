@@ -7,7 +7,8 @@ public enum EstadoCriatura
 {
     Patrullando,
     Mareada,
-    EnQuiz
+    EnQuiz,
+    Derrotada
 }
 
 public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
@@ -36,9 +37,11 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     [SerializeField] private float alturaMarcador = 1.2f;
 
     [Header("Mareo")]
-    [Tooltip("La criatura se marea cuando la barra queda ESTRICTAMENTE por encima de este porcentaje.")]
-    [SerializeField] private float umbralMareo = 50f;
-    [SerializeField] private float tiempoParaMarear = 3f;
+    [Tooltip("Casas encendidas que hay que mantener para que avance el agotamiento. Lo fija el perfil de la ronda.")]
+    [SerializeField] private int casasMinimasParaMarear = 7;
+    [SerializeField] private float tiempoParaMarear = 8f;
+    [Tooltip("Qué tan rápido se vacía el agotamiento al perder fuego (2 = el doble de rápido de lo que se llena).")]
+    [SerializeField] private float velocidadDeVaciado = 2f;
     [SerializeField] private float duracionMareo = 12f;
     [SerializeField] private float alturaMareada = 1.5f;
     [SerializeField] private float velocidadVertical = 6f;
@@ -49,6 +52,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     [SerializeField] private Color colorMareada = new Color(0.75f, 0.85f, 0.3f);
 
     private int direccion = 1;
+    private bool seMueve = true;
     private float tiempoSobreUmbral;
     private bool haAterrizado;
     private Coroutine rutinaActiva;
@@ -59,10 +63,17 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
     // Lo escuchará el quiz (DEV-005).
     public event Action AlIniciarQuiz;
+    // Se avisa cuando el mareo termina sin que Rolly haya interactuado.
+    public event Action AlRecuperarseSinInteraccion;
 
     public TeclaInteraccion Tecla => TeclaInteraccion.E;
 
     public bool PuedeInteractuar => Estado == EstadoCriatura.Mareada && haAterrizado;
+    // De 0 a 1: cuánto falta para que se maree. La usa la barra de agotamiento.
+    public float ProgresoAgotamiento =>
+        Estado == EstadoCriatura.Patrullando && tiempoParaMarear > 0f
+            ? Mathf.Clamp01(tiempoSobreUmbral / tiempoParaMarear)
+            : 0f;
 
     private void OnEnable()
     {
@@ -97,14 +108,15 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     {
         if (Estado != EstadoCriatura.Patrullando) return;
 
-        if (barraQuema.Porcentaje > umbralMareo)
+        if (barraQuema.CasasEncendidas >= casasMinimasParaMarear)
         {
             tiempoSobreUmbral += Time.deltaTime;
             if (tiempoSobreUmbral >= tiempoParaMarear) IniciarMareo();
         }
         else
         {
-            tiempoSobreUmbral = 0f;
+            // Se vacía de a poco, más rápido de lo que se llena.
+            tiempoSobreUmbral = Mathf.Max(0f, tiempoSobreUmbral - Time.deltaTime * velocidadDeVaciado);
         }
     }
 
@@ -120,12 +132,18 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         }
     }
 
-    // Para que DEV-006 pueda endurecer el combate. Todavía nadie lo llama.
-    public void ConfigurarDificultad(float nuevaVelocidad, float nuevoDescanso, int nuevosDisparos)
+    // La llama el director del combate al empezar cada ronda.
+    public void AplicarPerfil(PerfilRondaBoss perfil)
     {
-        velocidad = nuevaVelocidad;
-        tiempoDescanso = nuevoDescanso;
-        disparosPorRafaga = Mathf.Max(1, nuevosDisparos);
+        seMueve = perfil.movimiento != TipoMovimientoCriatura.Fija;
+        velocidad = perfil.velocidad;
+        tiempoPrimerDisparo = perfil.tiempoPrimerDisparo;
+        tiempoDescanso = perfil.descanso;
+        tiempoAviso = perfil.tiempoAviso;
+        disparosPorRafaga = Mathf.Max(1, perfil.disparosPorRafaga);
+        pausaEntreDisparos = perfil.pausaEntreDisparos;
+        casasMinimasParaMarear = perfil.casasMinimasParaMarear;
+        tiempoParaMarear = perfil.segundosParaMarear;
     }
 
     public void Interactuar(GameObject interactuador)
@@ -149,7 +167,17 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         barraQuema.ReiniciarCasas();
         rutinaActiva = StartCoroutine(RutinaRecuperacion());
     }
+    // La llama el director del combate cuando se acaba la vida del jefe.
+    public void Derrotar()
+    {
+        if (rutinaActiva != null) StopCoroutine(rutinaActiva);
 
+        Estado = EstadoCriatura.Derrotada;
+        haAterrizado = false;
+
+        // Provisorio: más adelante irá una animación de derrota.
+        gameObject.SetActive(false);
+    }
     private void IniciarMareo()
     {
         if (rutinaActiva != null) StopCoroutine(rutinaActiva);
@@ -173,6 +201,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         // Se acabó el mareo sin que Rolly interactuara.
         haAterrizado = false;
         yield return DesplazarVerticalmente(alturaNormal);
+        AlRecuperarseSinInteraccion?.Invoke();
         VolverAPatrullar();
     }
 
@@ -235,6 +264,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
     private void Mover()
     {
+        if (!seMueve) return;
         Vector3 posicion = transform.localPosition;
         posicion.x += direccion * velocidad * Time.deltaTime;
 

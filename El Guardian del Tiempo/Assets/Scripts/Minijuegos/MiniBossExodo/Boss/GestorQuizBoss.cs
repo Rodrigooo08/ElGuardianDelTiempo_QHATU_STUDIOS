@@ -26,6 +26,8 @@ public class GestorQuizBoss : MonoBehaviour
         new Dictionary<RondaQuizBoss, HashSet<int>>();
 
     public int IndiceRonda { get; private set; }
+    // Cuántas veces se equivocó el jugador en el quiz actual.
+    public int ErroresDelQuiz { get; private set; }
 
     // Lo escuchará DEV-006 (vida del jefe y rondas). Avisa el índice de la ronda que terminó.
     public event Action<int> AlTerminarQuiz;
@@ -95,6 +97,7 @@ public class GestorQuizBoss : MonoBehaviour
         totalDeLaTanda = pendientes.Count;
 
         quizActivo = true;
+        ErroresDelQuiz = 0;
         esperandoContinuar = false;
 
         CongelarRolly();
@@ -133,6 +136,7 @@ public class GestorQuizBoss : MonoBehaviour
         }
         else
         {
+            ErroresDelQuiz++;
             // Pasa al final de la fila para que vuelva a aparecer.
             pendientes.Add(preguntaActual);
             string respuestaCorrecta = preguntaActual.opciones[preguntaActual.indiceCorrecta];
@@ -163,8 +167,7 @@ public class GestorQuizBoss : MonoBehaviour
 
         AlTerminarQuiz?.Invoke(IndiceRonda);
 
-        // Provisorio: DEV-006 reemplazará esto por el daño al jefe y el cambio de ronda.
-        criatura.TerminarQuiz();
+        
     }
 
     private void CongelarRolly()

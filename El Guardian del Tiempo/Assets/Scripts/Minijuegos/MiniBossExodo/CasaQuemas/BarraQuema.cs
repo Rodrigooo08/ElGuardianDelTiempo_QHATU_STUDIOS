@@ -8,6 +8,8 @@ public class BarraQuema : MonoBehaviour
 
     // Porcentaje de 0 a 100.
     public float Porcentaje { get; private set; }
+    public int CasasEncendidas { get; private set; }
+    public int TotalCasas => casas != null ? casas.Length : 0;
 
     public IReadOnlyList<CasaQuemable> Casas => casas;
 
@@ -60,7 +62,7 @@ public class BarraQuema : MonoBehaviour
         {
             if (casa.EstaEncendida) encendidas++;
         }
-
+        CasasEncendidas = encendidas;
         Porcentaje = 100f * encendidas / casas.Length;
         AlCambiarPorcentaje?.Invoke(Porcentaje);
     }
