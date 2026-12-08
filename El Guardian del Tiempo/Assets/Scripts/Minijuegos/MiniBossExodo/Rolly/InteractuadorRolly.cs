@@ -8,6 +8,7 @@ public class InteractuadorRolly : MonoBehaviour
 
     private readonly List<Collider2D> resultados = new List<Collider2D>();
     private ContactFilter2D filtro;
+    private float interrumpidoHasta;
 
     // Los usará la UI más adelante para mostrar "Presioná E" o "Presioná F".
     public IInteractuableNivelBoss CercanoParaE { get; private set; }
@@ -16,6 +17,7 @@ public class InteractuadorRolly : MonoBehaviour
     {
         get
         {
+            if (Time.time < interrumpidoHasta) return false;
             bool teclado = Keyboard.current != null && Keyboard.current.fKey.isPressed;
             bool mando = Gamepad.current != null && Gamepad.current.buttonEast.isPressed;
             return teclado || mando;
@@ -36,6 +38,12 @@ public class InteractuadorRolly : MonoBehaviour
 
     private void Update()
     {
+         if (Time.time < interrumpidoHasta)
+        {
+            CercanoParaE = null;
+            CercanoParaF = null;
+            return;
+        }
         BuscarCercanos();
 
         if (SePresionoE() && CercanoParaE != null)
@@ -93,7 +101,11 @@ public class InteractuadorRolly : MonoBehaviour
         bool mando = Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
         return teclado || mando;
     }
-
+    // La criatura lo usa al empujar a Rolly: durante unos segundos no puede interactuar ni mantener F.
+    public void Interrumpir(float segundos)
+    {
+        interrumpidoHasta = Time.time + segundos;
+    }
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

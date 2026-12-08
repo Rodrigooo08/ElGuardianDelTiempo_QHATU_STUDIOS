@@ -23,6 +23,7 @@ public class MovimientoRollyArena : MonoBehaviour
     private float contadorCoyote;
     private float contadorBuffer;
     private bool saltoMantenido;
+    private float empujadoHasta;
 
     private void Awake()
     {
@@ -44,7 +45,7 @@ public class MovimientoRollyArena : MonoBehaviour
         contadorCoyote = EstaEnSuelo() ? tiempoCoyote : contadorCoyote - Time.deltaTime;
         contadorBuffer -= Time.deltaTime;
 
-        if (contadorBuffer > 0f && contadorCoyote > 0f)
+        if (contadorBuffer > 0f && contadorCoyote > 0f && Time.time >= empujadoHasta)
         {
             cuerpo.linearVelocity = new Vector2(cuerpo.linearVelocity.x, fuerzaSalto);
             contadorBuffer = 0f;
@@ -54,6 +55,7 @@ public class MovimientoRollyArena : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (Time.time < empujadoHasta) return;
         cuerpo.linearVelocity = new Vector2(direccionHorizontal * velocidad, cuerpo.linearVelocity.y);
 
         // Salto variable: si suelta el botón mientras sube, cae más rápido.
@@ -105,7 +107,13 @@ public class MovimientoRollyArena : MonoBehaviour
     {
         return Physics2D.OverlapCircle(detectorSuelo.position, radioSuelo, capaSuelo);
     }
-
+    // La usa la criatura al aterrizar: durante unos instantes Rolly no controla su velocidad.
+    public void Empujar(Vector2 velocidad, float duracion)
+    {
+        empujadoHasta = Time.time + duracion;
+        cuerpo.linearVelocity = velocidad;
+        contadorBuffer = 0f;
+    }
     // Sirve para diseñar la arena con distancias reales (calcula con salto mantenido, en terreno llano).
     [ContextMenu("Mostrar alcance de salto")]
     private void MostrarAlcanceDeSalto()

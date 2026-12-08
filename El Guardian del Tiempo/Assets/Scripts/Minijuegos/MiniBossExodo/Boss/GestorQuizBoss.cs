@@ -28,7 +28,7 @@ public class GestorQuizBoss : MonoBehaviour
     public int IndiceRonda { get; private set; }
     // Cuántas veces se equivocó el jugador en el quiz actual.
     public int ErroresDelQuiz { get; private set; }
-
+    public bool QuizActivo => quizActivo;
     // Lo escuchará DEV-006 (vida del jefe y rondas). Avisa el índice de la ronda que terminó.
     public event Action<int> AlTerminarQuiz;
 

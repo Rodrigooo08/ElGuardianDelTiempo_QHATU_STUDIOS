@@ -4,7 +4,6 @@ public enum TipoMovimientoCriatura
 {
     Fija,
     Patrulla
-    // Más adelante: SaltosEntreTorres
 }
 
 [System.Serializable]
@@ -27,6 +26,12 @@ public class PerfilRondaBoss
 
     [Tooltip("Segundos que hay que mantenerlas para que se maree.")]
     public float segundosParaMarear = 8f;
+
+    [Tooltip("Si es verdad, la criatura salta hacia Rolly cada cierto tiempo.")]
+    public bool saltaHaciaRolly = false;
+
+    [Tooltip("Segundos entre un salto y el siguiente (cuenta desde que vuelve a su torre).")]
+    public float segundosEntreSaltos = 8f;
 
     public PerfilRondaBoss Copiar()
     {

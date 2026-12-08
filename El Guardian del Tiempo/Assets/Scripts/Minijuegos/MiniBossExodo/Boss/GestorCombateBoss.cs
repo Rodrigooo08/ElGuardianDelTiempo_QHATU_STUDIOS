@@ -73,7 +73,8 @@ public class GestorCombateBoss : MonoBehaviour
     [SerializeField] private float descansoMinimo = 1.4f;
     [SerializeField] private float aumentoVelocidadPorPresion = 0.4f;
     [SerializeField] private float velocidadMaxima = 5f;
-    [SerializeField] private float presionParaRafagaDoble = 2f;
+    [SerializeField] private float reduccionSaltoPorPresion = 0.5f;
+    [SerializeField] private float segundosMinimosEntreSaltos = 5f;
 
     private int rondaActual;
     private float presionExtra;
@@ -116,7 +117,7 @@ public class GestorCombateBoss : MonoBehaviour
 
     private void Update()
     {
-        if (jefeDerrotado || criatura.Estado != EstadoCriatura.Patrullando || barraQuema.TotalCasas == 0)
+        if (jefeDerrotado || !criatura.EnCombateActivo || barraQuema.TotalCasas == 0)
         {
             momentoReinicio = -1f;
             return;
@@ -190,15 +191,17 @@ public class GestorCombateBoss : MonoBehaviour
             perfil.velocidad = Mathf.Min(velocidadMaxima, perfil.velocidad + aumentoVelocidadPorPresion * presionExtra);
         }
 
-        if (rondaActual >= 1 && presionExtra >= presionParaRafagaDoble)
+        if (perfil.saltaHaciaRolly)
         {
-            perfil.disparosPorRafaga = Mathf.Max(perfil.disparosPorRafaga, 2);
+            perfil.segundosEntreSaltos = Mathf.Max(
+                segundosMinimosEntreSaltos,
+                perfil.segundosEntreSaltos - reduccionSaltoPorPresion * presionExtra);
         }
 
         criatura.AplicarPerfil(perfil);
 
         // Temporal, para ajustar: borrarlo cuando la dificultad esté a gusto.
-        Debug.Log($"Combate: {perfil.nombre} | presión extra {presionExtra:F1} | descanso {perfil.descanso:F2} s | velocidad {perfil.velocidad:F1} | disparos {perfil.disparosPorRafaga} | mínimo {perfil.casasMinimasParaMarear} casas durante {perfil.segundosParaMarear:F0} s");
+        Debug.Log($"Combate: {perfil.nombre} | presión extra {presionExtra:F1} | descanso {perfil.descanso:F2} s | velocidad {perfil.velocidad:F1} | salta: {perfil.saltaHaciaRolly} ({perfil.segundosEntreSaltos:F1} s) | mínimo {perfil.casasMinimasParaMarear} casas durante {perfil.segundosParaMarear:F0} s");
     }
 
     private void DerrotarJefe()

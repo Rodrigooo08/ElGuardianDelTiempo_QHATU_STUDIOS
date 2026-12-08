@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class GestorMensajesBoss : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class GestorMensajesBoss : MonoBehaviour
     [SerializeField] private MovimientoRollyArena movimientoRolly;
     [SerializeField] private InteractuadorRolly interactuadorRolly;
     [SerializeField] private Rigidbody2D cuerpoRolly;
+    [SerializeField] private GestorQuizBoss gestorQuiz;
 
     [Header("Tutorial (solo la primera vez)")]
     [SerializeField] private string tituloTutorial = "Que no se borre el sacrificio";
@@ -50,7 +52,13 @@ public class GestorMensajesBoss : MonoBehaviour
         panelDerrota.Ocultar();
         Descongelar();
     }
+    private void Update()
+    {
+        bool teclado = Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame;
+        bool mando = Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame;
 
+        if (teclado || mando) MostrarTutorial();
+    }
     public void MostrarDerrota()
     {
         if (mostrandoMensaje) return;
@@ -58,7 +66,14 @@ public class GestorMensajesBoss : MonoBehaviour
         Congelar();
         panelDerrota.Mostrar(tituloDerrota, cuerpoDerrota, textoBotonDerrota, AlConfirmarDerrota);
     }
+    // Abre el tutorial cuando el jugador quiera releerlo. No hace nada si ya hay algo abierto o en pleno quiz.
+    public void MostrarTutorial()
+    {
+        if (mostrandoMensaje || gestorQuiz.QuizActivo) return;
 
+        Congelar();
+        panelTutorial.Mostrar(tituloTutorial, cuerpoTutorial, textoBotonTutorial, AlCerrarTutorial);
+    }
     private IEnumerator MostrarTutorialSiCorresponde()
     {
         // Espera un cuadro para que todos los objetos de la arena terminen de activarse.
@@ -66,8 +81,7 @@ public class GestorMensajesBoss : MonoBehaviour
 
         if (gestorArena.TutorialVisto) yield break;
 
-        Congelar();
-        panelTutorial.Mostrar(tituloTutorial, cuerpoTutorial, textoBotonTutorial, AlCerrarTutorial);
+        MostrarTutorial();
     }
 
     private void AlCerrarTutorial()
@@ -109,7 +123,7 @@ public class GestorMensajesBoss : MonoBehaviour
     private bool ReferenciasValidas()
     {
         if (panelTutorial == null || panelDerrota == null || gestorArena == null
-            || movimientoRolly == null || interactuadorRolly == null || cuerpoRolly == null)
+            || movimientoRolly == null || interactuadorRolly == null || cuerpoRolly == null || gestorQuiz == null)
         {
             Debug.LogError("GestorMensajesBoss: faltan referencias en el Inspector.", this);
             return false;

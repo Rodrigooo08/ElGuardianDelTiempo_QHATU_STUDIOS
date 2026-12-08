@@ -8,7 +8,8 @@ public enum EstadoCriatura
     Patrullando,
     Mareada,
     EnQuiz,
-    Derrotada
+    Derrotada,
+    Saltando
 }
 
 public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
@@ -20,6 +21,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     [SerializeField] private SpriteRenderer dibujo;
     [SerializeField] private InteractuadorRolly interactuadorRolly;
     [SerializeField] private GameObject cartelInteraccion;
+    [SerializeField] private GameObject marcadorSalto;
 
     [Header("Movimiento (posición local dentro de la arena)")]
     [SerializeField] private float limiteIzquierdo = -7f;
@@ -42,68 +44,106 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     [SerializeField] private float tiempoParaMarear = 8f;
     [Tooltip("Qué tan rápido se vacía el agotamiento al perder fuego (2 = el doble de rápido de lo que se llena).")]
     [SerializeField] private float velocidadDeVaciado = 2f;
-    [SerializeField] private float duracionMareo = 12f;
+    [SerializeField] private float duracionMareo = 10f;
     [SerializeField] private float alturaMareada = 1.5f;
     [SerializeField] private float velocidadVertical = 6f;
+
+    [Header("Salto de interrupción")]
+    [Tooltip("Círculo que marca dónde va a caer. Un sprite circular de 1 unidad de diámetro, desactivado.")]
+    [SerializeField] private float tiempoAvisoSalto = 1f;
+    [SerializeField] private float velocidadDeSalto = 16f;
+    [SerializeField] private float radioDeImpacto = 1.8f;
+    [SerializeField] private float empujeHorizontal = 9f;
+    [SerializeField] private float empujeVertical = 6f;
+    [SerializeField] private float duracionDelEmpuje = 0.4f;
+    [Tooltip("Segundos que Rolly no puede mantener F después de ser empujado.")]
+    [SerializeField] private float interrupcionDeEncendido = 1f;
+    [SerializeField] private float tiempoRecuperacionSalto = 0.8f;
 
     [Header("Aspecto provisional")]
     [SerializeField] private Color colorNormal = new Color(0.55f, 0.35f, 0.8f);
     [SerializeField] private Color colorAviso = new Color(0.4f, 0.9f, 1f);
     [SerializeField] private Color colorMareada = new Color(0.75f, 0.85f, 0.3f);
+    [SerializeField] private Color colorAvisoSalto = new Color(1f, 0.4f, 0.4f);
 
     private int direccion = 1;
-    private bool seMueve = true;
     private float tiempoSobreUmbral;
     private bool haAterrizado;
+    private bool seMueve = true;
+    private bool saltaHaciaRolly;
+    private float segundosEntreSaltos = 8f;
     private float momentoInicioPatrulla;
+    private Vector3 posicionTorre;
     private Coroutine rutinaActiva;
+    private Coroutine rutinaSalto;
+    private MovimientoRollyArena movimientoRolly;
     private readonly List<CasaQuemable> objetivosDeLaRafaga = new List<CasaQuemable>();
     private readonly List<CasaQuemable> candidatas = new List<CasaQuemable>();
 
     public EstadoCriatura Estado { get; private set; }
 
-    // Lo escuchará el quiz (DEV-005).
+    // Lo escuchará el quiz.
     public event Action AlIniciarQuiz;
+
     // Se avisa cuando el mareo termina sin que Rolly haya interactuado.
     public event Action AlRecuperarseSinInteraccion;
 
     public TeclaInteraccion Tecla => TeclaInteraccion.E;
 
     public bool PuedeInteractuar => Estado == EstadoCriatura.Mareada && haAterrizado;
+
+    // La pelea sigue en marcha (no está mareada, ni en quiz, ni derrotada).
+    public bool EnCombateActivo =>
+        Estado == EstadoCriatura.Patrullando || Estado == EstadoCriatura.Saltando;
+
     // De 0 a 1: cuánto falta para que se maree. La usa la barra de agotamiento.
     public float ProgresoAgotamiento =>
-        Estado == EstadoCriatura.Patrullando && tiempoParaMarear > 0f
+        EnCombateActivo && tiempoParaMarear > 0f
             ? Mathf.Clamp01(tiempoSobreUmbral / tiempoParaMarear)
             : 0f;
+
+    private void Awake()
+    {
+        // La posición en que la dejaste en el editor es su torre.
+        posicionTorre = transform.localPosition;
+    }
 
     private void OnEnable()
     {
         if (barraQuema == null || prefabProyectil == null || marcadorObjetivo == null
-            || dibujo == null || interactuadorRolly == null || cartelInteraccion == null)
+            || dibujo == null || interactuadorRolly == null || cartelInteraccion == null
+            || marcadorSalto == null)
         {
             Debug.LogError("CriaturaWazard: faltan referencias en el Inspector.", this);
             return;
         }
 
+        interactuadorRolly.TryGetComponent(out movimientoRolly);
+
         Estado = EstadoCriatura.Patrullando;
         haAterrizado = false;
         tiempoSobreUmbral = 0f;
+        momentoInicioPatrulla = Time.time;
 
-        Vector3 posicion = transform.localPosition;
-        posicion.y = alturaNormal;
-        transform.localPosition = posicion;
+        transform.localPosition = new Vector3(posicionTorre.x, alturaNormal, posicionTorre.z);
 
         RestaurarAspecto();
         cartelInteraccion.SetActive(false);
-        momentoInicioPatrulla = Time.time;
+        marcadorSalto.SetActive(false);
+
         rutinaActiva = StartCoroutine(RutinaPrincipal());
+        ActualizarRutinaDeSalto();
     }
 
     private void OnDisable()
     {
         StopAllCoroutines();
+        rutinaActiva = null;
+        rutinaSalto = null;
+
         if (marcadorObjetivo != null) marcadorObjetivo.SetActive(false);
         if (cartelInteraccion != null) cartelInteraccion.SetActive(false);
+        if (marcadorSalto != null) marcadorSalto.SetActive(false);
     }
 
     private void Update()
@@ -126,7 +166,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     {
         // Se hace después del Update del interactuador, así el cartel coincide con lo que E puede activar.
         bool mostrarCartel = PuedeInteractuar
-            && interactuadorRolly.CercanoParaE == (IInteractuableNivelBoss)this;
+            && object.ReferenceEquals(interactuadorRolly.CercanoParaE, this);
 
         if (cartelInteraccion.activeSelf != mostrarCartel)
         {
@@ -146,6 +186,10 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         pausaEntreDisparos = perfil.pausaEntreDisparos;
         casasMinimasParaMarear = perfil.casasMinimasParaMarear;
         tiempoParaMarear = perfil.segundosParaMarear;
+        saltaHaciaRolly = perfil.saltaHaciaRolly;
+        segundosEntreSaltos = perfil.segundosEntreSaltos;
+
+        ActualizarRutinaDeSalto();
     }
 
     public void Interactuar(GameObject interactuador)
@@ -156,11 +200,10 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         Estado = EstadoCriatura.EnQuiz;
         cartelInteraccion.SetActive(false);
 
-        Debug.Log("CriaturaWazard: quiz iniciado .");
         AlIniciarQuiz?.Invoke();
     }
 
-    // Lo llamará el quiz al terminar (DEV-005/006). Por ahora se puede probar desde el menú.
+    // Lo llama el director del combate al terminar el quiz.
     [ContextMenu("Probar: terminar quiz")]
     public void TerminarQuiz()
     {
@@ -169,10 +212,12 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         barraQuema.ReiniciarCasas();
         rutinaActiva = StartCoroutine(RutinaRecuperacion());
     }
+
     // La llama el director del combate cuando se acaba la vida del jefe.
     public void Derrotar()
     {
         if (rutinaActiva != null) StopCoroutine(rutinaActiva);
+        if (rutinaSalto != null) StopCoroutine(rutinaSalto);
 
         Estado = EstadoCriatura.Derrotada;
         haAterrizado = false;
@@ -180,23 +225,32 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         // Provisorio: más adelante irá una animación de derrota.
         gameObject.SetActive(false);
     }
+
     private void IniciarMareo()
     {
         if (rutinaActiva != null) StopCoroutine(rutinaActiva);
+        if (rutinaSalto != null)
+        {
+            StopCoroutine(rutinaSalto);
+            rutinaSalto = null;
+        }
 
         Estado = EstadoCriatura.Mareada;
-        barraQuema.PermitirEncendido(false);
-        Debug.Log($"Combate: la criatura se marea tras {Time.time - momentoInicioPatrulla:F1} s de patrulla.");
         haAterrizado = false;
         marcadorObjetivo.SetActive(false);
         dibujo.color = colorMareada;
+        barraQuema.PermitirEncendido(false);
+
+        // Temporal, para ajustar la dificultad.
+        Debug.Log($"Combate: la criatura se marea tras {Time.time - momentoInicioPatrulla:F1} s de patrulla.");
 
         rutinaActiva = StartCoroutine(RutinaMareo());
     }
 
     private IEnumerator RutinaMareo()
     {
-        yield return DesplazarVerticalmente(alturaMareada);
+        Vector3 abajo = new Vector3(transform.localPosition.x, alturaMareada, transform.localPosition.z);
+        yield return DesplazarHacia(abajo, velocidadVertical);
         haAterrizado = true;
 
         float finDelMareo = Time.time + duracionMareo;
@@ -204,7 +258,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
         // Se acabó el mareo sin que Rolly interactuara.
         haAterrizado = false;
-        yield return DesplazarVerticalmente(alturaNormal);
+        yield return DesplazarHacia(DestinoDeVuelta(), velocidadVertical);
         AlRecuperarseSinInteraccion?.Invoke();
         VolverAPatrullar();
     }
@@ -212,29 +266,47 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     private IEnumerator RutinaRecuperacion()
     {
         haAterrizado = false;
-        yield return DesplazarVerticalmente(alturaNormal);
+        yield return DesplazarHacia(DestinoDeVuelta(), velocidadVertical);
         VolverAPatrullar();
     }
 
-    private IEnumerator DesplazarVerticalmente(float alturaDestino)
+    // A su torre si es de las que no se mueven; si patrulla, sube desde donde está.
+    private Vector3 DestinoDeVuelta()
     {
-        while (!Mathf.Approximately(transform.localPosition.y, alturaDestino))
+        float x = seMueve ? transform.localPosition.x : posicionTorre.x;
+        return new Vector3(x, alturaNormal, posicionTorre.z);
+    }
+
+    private IEnumerator DesplazarHacia(Vector3 destinoLocal, float rapidez)
+    {
+        while ((transform.localPosition - destinoLocal).sqrMagnitude > 0.0001f)
         {
-            Vector3 posicion = transform.localPosition;
-            posicion.y = Mathf.MoveTowards(posicion.y, alturaDestino, velocidadVertical * Time.deltaTime);
-            transform.localPosition = posicion;
+            transform.localPosition = Vector3.MoveTowards(transform.localPosition, destinoLocal, rapidez * Time.deltaTime);
             yield return null;
         }
+        transform.localPosition = destinoLocal;
+    }
+
+    private IEnumerator DesplazarHaciaMundo(Vector3 destino, float rapidez)
+    {
+        while ((transform.position - destino).sqrMagnitude > 0.0001f)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, destino, rapidez * Time.deltaTime);
+            yield return null;
+        }
+        transform.position = destino;
     }
 
     private void VolverAPatrullar()
     {
-        barraQuema.PermitirEncendido(true);
         Estado = EstadoCriatura.Patrullando;
         tiempoSobreUmbral = 0f;
         momentoInicioPatrulla = Time.time;
+        barraQuema.PermitirEncendido(true);
         RestaurarAspecto();
+
         rutinaActiva = StartCoroutine(RutinaPrincipal());
+        ActualizarRutinaDeSalto();
     }
 
     private IEnumerator RutinaPrincipal()
@@ -268,9 +340,89 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         }
     }
 
+    // ---- Salto de interrupción ----
+
+    private void ActualizarRutinaDeSalto()
+    {
+        if (rutinaSalto != null)
+        {
+            StopCoroutine(rutinaSalto);
+            rutinaSalto = null;
+        }
+
+        if (saltaHaciaRolly && Estado == EstadoCriatura.Patrullando && isActiveAndEnabled)
+        {
+            rutinaSalto = StartCoroutine(RutinaSalto());
+        }
+    }
+
+    private IEnumerator RutinaSalto()
+    {
+        while (true)
+        {
+            float finDeLaEspera = Time.time + segundosEntreSaltos;
+            while (Time.time < finDeLaEspera) yield return null;
+
+            // Deja de disparar agua mientras salta.
+            if (rutinaActiva != null) StopCoroutine(rutinaActiva);
+            Estado = EstadoCriatura.Saltando;
+            marcadorObjetivo.SetActive(false);
+
+            // 1. Aviso: se fija dónde está Rolly y se marca el lugar.
+            Vector3 destino = interactuadorRolly.transform.position;
+            destino.z = transform.position.z;
+
+            dibujo.color = colorAvisoSalto;
+            marcadorSalto.transform.position = destino;
+            marcadorSalto.transform.localScale = Vector3.one * (radioDeImpacto * 2f);
+            marcadorSalto.SetActive(true);
+            yield return new WaitForSeconds(tiempoAvisoSalto);
+
+            // 2. Se lanza hacia ese lugar.
+            yield return DesplazarHaciaMundo(destino, velocidadDeSalto);
+
+            // 3. Impacto.
+            marcadorSalto.SetActive(false);
+            AplicarImpacto();
+            dibujo.color = colorNormal;
+            yield return new WaitForSeconds(tiempoRecuperacionSalto);
+
+            // 4. Vuelve a su torre y retoma el ataque.
+            yield return DesplazarHaciaMundo(PosicionDeLaTorreEnMundo(), velocidadDeSalto * 0.6f);
+            Estado = EstadoCriatura.Patrullando;
+            rutinaActiva = StartCoroutine(RutinaPrincipal());
+        }
+    }
+
+    private void AplicarImpacto()
+    {
+        Vector2 posicionRolly = interactuadorRolly.transform.position;
+        Vector2 posicionCriatura = transform.position;
+
+        if (Vector2.Distance(posicionRolly, posicionCriatura) > radioDeImpacto) return;
+
+        float sentido = posicionRolly.x >= posicionCriatura.x ? 1f : -1f;
+
+        if (movimientoRolly != null)
+        {
+            movimientoRolly.Empujar(new Vector2(sentido * empujeHorizontal, empujeVertical), duracionDelEmpuje);
+        }
+
+        interactuadorRolly.Interrumpir(interrupcionDeEncendido);
+    }
+
+    private Vector3 PosicionDeLaTorreEnMundo()
+    {
+        Vector3 local = new Vector3(posicionTorre.x, alturaNormal, posicionTorre.z);
+        return transform.parent != null ? transform.parent.TransformPoint(local) : local;
+    }
+
+    // ---- Movimiento y disparo ----
+
     private void Mover()
     {
         if (!seMueve) return;
+
         Vector3 posicion = transform.localPosition;
         posicion.x += direccion * velocidad * Time.deltaTime;
 
@@ -322,5 +474,15 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     {
         dibujo.color = colorNormal;
         marcadorObjetivo.SetActive(false);
+    }
+
+    // Ayuda visual del editor: muestra dónde aterriza la criatura cuando se marea.
+    private void OnDrawGizmosSelected()
+    {
+        Vector3 puntoLocal = new Vector3(transform.localPosition.x, alturaMareada, transform.localPosition.z);
+        Vector3 puntoMundo = transform.parent != null ? transform.parent.TransformPoint(puntoLocal) : puntoLocal;
+
+        Gizmos.color = colorMareada;
+        Gizmos.DrawWireCube(puntoMundo, Vector3.one * 2f);
     }
 }
