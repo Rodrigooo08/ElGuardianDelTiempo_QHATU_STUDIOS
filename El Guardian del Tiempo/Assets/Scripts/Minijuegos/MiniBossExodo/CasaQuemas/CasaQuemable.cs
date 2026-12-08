@@ -26,6 +26,9 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
 
     public bool EstaEncendida { get; private set; }
 
+    // La criatura lo apaga mientras está mareada: no se puede encender mientras tanto.
+    public bool EncendidoPermitido { get; set; } = true;
+
     public float ProgresoEncendido =>
         tiempoParaEncender > 0f ? Mathf.Clamp01(segundosMantenidos / tiempoParaEncender) : 0f;
 
@@ -33,7 +36,8 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
 
     public TeclaInteraccion Tecla => TeclaInteraccion.F;
 
-    public bool PuedeInteractuar => !EstaEncendida && Time.time >= momentoReencendidoPermitido;
+    public bool PuedeInteractuar =>
+        EncendidoPermitido && !EstaEncendida && Time.time >= momentoReencendidoPermitido;
 
     private void Awake()
     {
@@ -51,9 +55,10 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
         if (encendedor == null) return;
 
         bool sigueEncendiendo = encendedor.isActiveAndEnabled
-            && encendedor.TeclaFMantenida
-            && object.ReferenceEquals(encendedor.CercanoParaF, this)
-            && !EstaEncendida;
+           && EncendidoPermitido
+           && encendedor.TeclaFMantenida
+           && object.ReferenceEquals(encendedor.CercanoParaF, this)
+           && !EstaEncendida;
 
         if (!sigueEncendiendo)
         {
@@ -111,6 +116,7 @@ public class CasaQuemable : MonoBehaviour, IInteractuableNivelBoss
     public void ReiniciarEncendida()
     {
         CancelarEncendido();
+        EncendidoPermitido = true;
         EstaEncendida = true;
         momentoReencendidoPermitido = 0f;
         AplicarAspecto();

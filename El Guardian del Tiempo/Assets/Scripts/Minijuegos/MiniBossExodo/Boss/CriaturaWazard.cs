@@ -55,6 +55,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     private bool seMueve = true;
     private float tiempoSobreUmbral;
     private bool haAterrizado;
+    private float momentoInicioPatrulla;
     private Coroutine rutinaActiva;
     private readonly List<CasaQuemable> objetivosDeLaRafaga = new List<CasaQuemable>();
     private readonly List<CasaQuemable> candidatas = new List<CasaQuemable>();
@@ -94,6 +95,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
         RestaurarAspecto();
         cartelInteraccion.SetActive(false);
+        momentoInicioPatrulla = Time.time;
         rutinaActiva = StartCoroutine(RutinaPrincipal());
     }
 
@@ -183,6 +185,8 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         if (rutinaActiva != null) StopCoroutine(rutinaActiva);
 
         Estado = EstadoCriatura.Mareada;
+        barraQuema.PermitirEncendido(false);
+        Debug.Log($"Combate: la criatura se marea tras {Time.time - momentoInicioPatrulla:F1} s de patrulla.");
         haAterrizado = false;
         marcadorObjetivo.SetActive(false);
         dibujo.color = colorMareada;
@@ -225,8 +229,10 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
     private void VolverAPatrullar()
     {
+        barraQuema.PermitirEncendido(true);
         Estado = EstadoCriatura.Patrullando;
         tiempoSobreUmbral = 0f;
+        momentoInicioPatrulla = Time.time;
         RestaurarAspecto();
         rutinaActiva = StartCoroutine(RutinaPrincipal());
     }

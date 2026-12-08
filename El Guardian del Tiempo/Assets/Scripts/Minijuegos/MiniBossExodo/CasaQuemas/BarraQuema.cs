@@ -80,4 +80,12 @@ public class BarraQuema : MonoBehaviour
         if (encendidas.Count == 0) return;
         encendidas[UnityEngine.Random.Range(0, encendidas.Count)].Apagar();
     }
+    // Mientras la criatura está mareada no se pueden encender casas.
+    public void PermitirEncendido(bool permitido)
+    {
+        foreach (CasaQuemable casa in casas)
+        {
+            casa.EncendidoPermitido = permitido;
+        }
+    }
 }

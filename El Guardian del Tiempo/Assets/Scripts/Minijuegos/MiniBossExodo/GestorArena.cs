@@ -23,6 +23,9 @@ public class GestorArena : MonoBehaviour
 
     public bool EstaEnArena { get; private set; }
 
+    // Para mostrar el tutorial del mini boss una sola vez por sesión.
+    public bool TutorialVisto { get; set; }
+
     private void Awake()
     {
         if (!ReferenciasValidas()) return;

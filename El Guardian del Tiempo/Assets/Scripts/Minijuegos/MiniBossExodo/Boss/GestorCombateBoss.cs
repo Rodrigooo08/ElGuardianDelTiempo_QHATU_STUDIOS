@@ -10,6 +10,8 @@ public class GestorCombateBoss : MonoBehaviour
     [SerializeField] private GameObject portalFinal;
     [Tooltip("El cubo del nivel que lleva a la arena. Se desactiva al ganar.")]
     [SerializeField] private GameObject entradaArenaNivel;
+    [Tooltip("Opcional: si está, muestra la pantalla de derrota. Si no, reinicia directo.")]
+    [SerializeField] private GestorMensajesBoss mensajes;
 
     [Header("Vida")]
     [SerializeField] private int vidaTotal = 3;
@@ -137,7 +139,8 @@ public class GestorCombateBoss : MonoBehaviour
         {
             momentoReinicio = -1f;
             Debug.Log("Combate: se apagó todo el fuego. Se reinicia la pelea.");
-            gestorArena.ReiniciarArena();
+            if (mensajes != null) mensajes.MostrarDerrota();
+            else gestorArena.ReiniciarArena();
         }
     }
 
@@ -187,7 +190,7 @@ public class GestorCombateBoss : MonoBehaviour
             perfil.velocidad = Mathf.Min(velocidadMaxima, perfil.velocidad + aumentoVelocidadPorPresion * presionExtra);
         }
 
-        if (presionExtra >= presionParaRafagaDoble)
+        if (rondaActual >= 1 && presionExtra >= presionParaRafagaDoble)
         {
             perfil.disparosPorRafaga = Mathf.Max(perfil.disparosPorRafaga, 2);
         }
