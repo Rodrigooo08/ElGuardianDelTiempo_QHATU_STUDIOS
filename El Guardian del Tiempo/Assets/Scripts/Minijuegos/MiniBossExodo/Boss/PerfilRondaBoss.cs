@@ -27,11 +27,17 @@ public class PerfilRondaBoss
     [Tooltip("Segundos que hay que mantenerlas para que se maree.")]
     public float segundosParaMarear = 8f;
 
-    [Tooltip("Si es verdad, la criatura salta hacia Rolly cada cierto tiempo.")]
+    [Tooltip("Si es verdad, la criatura salta hacia Rolly.")]
     public bool saltaHaciaRolly = false;
 
-    [Tooltip("Segundos entre un salto y el siguiente (cuenta desde que vuelve a su torre).")]
-    public float segundosEntreSaltos = 8f;
+    [Tooltip("Salto de respaldo: si pasan tantos segundos sin saltar, salta igual.")]
+    public float segundosEntreSaltos = 10f;
+
+    [Tooltip("Mínimo de segundos entre un salto y el siguiente.")]
+    public float enfriamientoDelSalto = 4.5f;
+
+    [Tooltip("Segundos que Rolly lleva manteniendo F cerca de una casa para que la criatura salte. 0 = solo salta por tiempo.")]
+    public float segundosParaReaccionar = 0.15f;
 
     public PerfilRondaBoss Copiar()
     {

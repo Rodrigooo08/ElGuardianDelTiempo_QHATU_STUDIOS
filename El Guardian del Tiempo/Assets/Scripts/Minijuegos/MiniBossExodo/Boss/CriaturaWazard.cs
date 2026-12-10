@@ -72,6 +72,8 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     private bool seMueve = true;
     private bool saltaHaciaRolly;
     private float segundosEntreSaltos = 8f;
+    private float enfriamientoDelSalto = 4.5f;
+    private float segundosParaReaccionar = 0.15f;
     private float momentoInicioPatrulla;
     private Vector3 posicionTorre;
     private Coroutine rutinaActiva;
@@ -87,6 +89,9 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
     // Se avisa cuando el mareo termina sin que Rolly haya interactuado.
     public event Action AlRecuperarseSinInteraccion;
+
+    // Se avisa al marearse, con los segundos de patrulla que llevó. El director lo usa para adaptar la dificultad.
+    public event Action<float> AlMarearse;
 
     public TeclaInteraccion Tecla => TeclaInteraccion.E;
 
@@ -148,12 +153,18 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
     private void Update()
     {
-        if (Estado != EstadoCriatura.Patrullando) return;
+        // La barra también avanza mientras la criatura salta, para que el salto no regale tiempo.
+        if (!EnCombateActivo) return;
 
         if (barraQuema.CasasEncendidas >= casasMinimasParaMarear)
         {
             tiempoSobreUmbral += Time.deltaTime;
-            if (tiempoSobreUmbral >= tiempoParaMarear) IniciarMareo();
+
+            // Si se llena en pleno salto, se marea apenas vuelva a su torre.
+            if (Estado == EstadoCriatura.Patrullando && tiempoSobreUmbral >= tiempoParaMarear)
+            {
+                IniciarMareo();
+            }
         }
         else
         {
@@ -188,7 +199,8 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         tiempoParaMarear = perfil.segundosParaMarear;
         saltaHaciaRolly = perfil.saltaHaciaRolly;
         segundosEntreSaltos = perfil.segundosEntreSaltos;
-
+        enfriamientoDelSalto = perfil.enfriamientoDelSalto;
+        segundosParaReaccionar = perfil.segundosParaReaccionar;
         ActualizarRutinaDeSalto();
     }
 
@@ -241,8 +253,11 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         dibujo.color = colorMareada;
         barraQuema.PermitirEncendido(false);
 
+        float segundosDePatrulla = Time.time - momentoInicioPatrulla;
+
         // Temporal, para ajustar la dificultad.
-        Debug.Log($"Combate: la criatura se marea tras {Time.time - momentoInicioPatrulla:F1} s de patrulla.");
+        Debug.Log($"Combate: la criatura se marea tras {segundosDePatrulla:F1} s de patrulla.");
+        AlMarearse?.Invoke(segundosDePatrulla);
 
         rutinaActiva = StartCoroutine(RutinaMareo());
     }
@@ -358,10 +373,30 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
     private IEnumerator RutinaSalto()
     {
+        float momentoUltimoSalto = Time.time;
+        float segundosEncendiendo = 0f;
+
         while (true)
         {
-            float finDeLaEspera = Time.time + segundosEntreSaltos;
-            while (Time.time < finDeLaEspera) yield return null;
+            // Espera el momento de saltar: cuando Rolly empieza a encender una casa,
+            // o como respaldo si pasa demasiado tiempo sin saltar.
+            bool saltar = false;
+            while (!saltar)
+            {
+                float desdeElUltimoSalto = Time.time - momentoUltimoSalto;
+
+                bool encendiendo = interactuadorRolly.TeclaFMantenida
+                    && interactuadorRolly.CercanoParaF != null;
+                segundosEncendiendo = encendiendo ? segundosEncendiendo + Time.deltaTime : 0f;
+
+                bool reaccion = segundosParaReaccionar > 0f
+                    && desdeElUltimoSalto >= enfriamientoDelSalto
+                    && segundosEncendiendo >= segundosParaReaccionar;
+                bool respaldo = desdeElUltimoSalto >= segundosEntreSaltos;
+
+                saltar = reaccion || respaldo;
+                if (!saltar) yield return null;
+            }
 
             // Deja de disparar agua mientras salta.
             if (rutinaActiva != null) StopCoroutine(rutinaActiva);
@@ -391,6 +426,9 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
             yield return DesplazarHaciaMundo(PosicionDeLaTorreEnMundo(), velocidadDeSalto * 0.6f);
             Estado = EstadoCriatura.Patrullando;
             rutinaActiva = StartCoroutine(RutinaPrincipal());
+
+            momentoUltimoSalto = Time.time;
+            segundosEncendiendo = 0f;
         }
     }
 
