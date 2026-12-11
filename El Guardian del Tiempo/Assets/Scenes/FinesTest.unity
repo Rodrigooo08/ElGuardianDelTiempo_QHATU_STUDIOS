@@ -300,6 +300,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6501125362524680698, guid: 6433e65111cf19a429fddc6173cb937b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1645576900}
+    - targetCorrespondingSourceObject: {fileID: 6501125362524680698, guid: 6433e65111cf19a429fddc6173cb937b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1645576903}
   m_SourcePrefab: {fileID: 100100000, guid: 6433e65111cf19a429fddc6173cb937b, type: 3}
 --- !u!50 &21744450 stripped
 Rigidbody2D:
@@ -1225,6 +1228,7 @@ GameObject:
   - component: {fileID: 376971119}
   - component: {fileID: 376971120}
   - component: {fileID: 376971121}
+  - component: {fileID: 376971122}
   m_Layer: 0
   m_Name: CriaturaWazard
   m_TagString: Untagged
@@ -1268,6 +1272,7 @@ MonoBehaviour:
   interactuadorRolly: {fileID: 1561361727}
   cartelInteraccion: {fileID: 640533889}
   marcadorSalto: {fileID: 506696459}
+  animacion: {fileID: 0}
   limiteIzquierdo: -7
   limiteDerecho: 7
   velocidad: 3
@@ -1292,7 +1297,7 @@ MonoBehaviour:
   duracionDelEmpuje: 0.4
   interrupcionDeEncendido: 1
   tiempoRecuperacionSalto: 0.8
-  colorNormal: {r: 0.40000004, g: 0.90196085, b: 1, a: 1}
+  colorNormal: {r: 1, g: 1, b: 1, a: 1}
   colorAviso: {r: 0.39607847, g: 0.6666667, b: 0.7960785, a: 1}
   colorMareada: {r: 0.75, g: 0.85, b: 0.3, a: 1}
   colorAvisoSalto: {r: 1, g: 0.4, b: 0.4, a: 1}
@@ -1432,6 +1437,27 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &376971122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 376971115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 839e1e412aa251c48aff2f88eeefbaff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimacionCriaturaBoss
+  animator: {fileID: 376971121}
+  dibujo: {fileID: 376971118}
+  clipPreparacion: {fileID: 7400000, guid: 9d3764580f4487c4287cd04961b67136, type: 2}
+  estadoParada: Parado
+  estadoPreparar: Preparando
+  estadoDisparar: Disparar
+  estadoMareado: Mareado
+  girarHaciaElObjetivo: 1
+  dibujoMiraALaDerecha: 1
 --- !u!114 &390088298 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8628035508602735574, guid: 03c271ddfa80e604d9611f7ef3373b7a, type: 3}
@@ -47251,6 +47277,98 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &1100814058
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1100814060}
+  - component: {fileID: 1100814059}
+  m_Layer: 0
+  m_Name: fondoJefeAcuaticoV2_0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!212 &1100814059
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100814058}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -1
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 437493906592408879, guid: 61edb86b1945953418845e1bb75f6034, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 24.586666, y: 13.83}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!4 &1100814060
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100814058}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.0683, y: 4.5178, z: 0}
+  m_LocalScale: {x: 0.8610361, y: 0.87914425, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1108062730
 GameObject:
   m_ObjectHideFlags: 0
@@ -49269,6 +49387,32 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!212 &1645576902 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 4692285629837831699, guid: 6433e65111cf19a429fddc6173cb937b, type: 3}
+  m_PrefabInstance: {fileID: 21744449}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1645576903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1645576899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 619dca3665ed5bf4a9f8894ca23d409c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimacionRollyBoss
+  movimiento: {fileID: 21744451}
+  cuerpo: {fileID: 21744450}
+  animator: {fileID: 1645576900}
+  dibujo: {fileID: 1645576902}
+  estadoParada: Parado
+  estadoCorrer: Run
+  estadoSalto: Salto
+  estadoCaida: Caida
+  dibujoMiraALaDerecha: 1
 --- !u!1 &1657615804
 GameObject:
   m_ObjectHideFlags: 0
@@ -51051,3 +51195,4 @@ SceneRoots:
   - {fileID: 1165418594}
   - {fileID: 86526764}
   - {fileID: 521018392}
+  - {fileID: 1100814060}

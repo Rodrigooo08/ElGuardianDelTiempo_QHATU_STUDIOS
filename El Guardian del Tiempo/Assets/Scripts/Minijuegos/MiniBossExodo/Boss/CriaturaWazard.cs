@@ -22,6 +22,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
     [SerializeField] private InteractuadorRolly interactuadorRolly;
     [SerializeField] private GameObject cartelInteraccion;
     [SerializeField] private GameObject marcadorSalto;
+    [SerializeField] private AnimacionCriaturaBoss animacion;
 
     [Header("Movimiento (posición local dentro de la arena)")]
     [SerializeField] private float limiteIzquierdo = -7f;
@@ -250,6 +251,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         Estado = EstadoCriatura.Mareada;
         haAterrizado = false;
         marcadorObjetivo.SetActive(false);
+        if (animacion != null) animacion.Marear();
         dibujo.color = colorMareada;
         barraQuema.PermitirEncendido(false);
 
@@ -402,6 +404,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
             if (rutinaActiva != null) StopCoroutine(rutinaActiva);
             Estado = EstadoCriatura.Saltando;
             marcadorObjetivo.SetActive(false);
+            if (animacion != null) animacion.Parada();
 
             // 1. Aviso: se fija dónde está Rolly y se marca el lugar.
             Vector3 destino = interactuadorRolly.transform.position;
@@ -498,6 +501,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
         dibujo.color = colorAviso;
         marcadorObjetivo.transform.position = objetivo.transform.position + Vector3.up * alturaMarcador;
         marcadorObjetivo.SetActive(true);
+        if (animacion != null) animacion.Preparar(tiempoAviso, objetivo.transform.position.x);
     }
 
     private void Disparar(CasaQuemable objetivo)
@@ -506,6 +510,7 @@ public class CriaturaWazard : MonoBehaviour, IInteractuableNivelBoss
 
         ProyectilAgua proyectil = Instantiate(prefabProyectil, transform.position, Quaternion.identity, transform.parent);
         proyectil.Lanzar(objetivo);
+        if (animacion != null) animacion.Disparar();
     }
 
     private void RestaurarAspecto()

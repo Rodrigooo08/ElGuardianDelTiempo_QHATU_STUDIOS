@@ -24,6 +24,9 @@ public class MovimientoRollyArena : MonoBehaviour
     private float contadorBuffer;
     private bool saltoMantenido;
     private float empujadoHasta;
+    // Datos de solo lectura para la animación.
+    public bool EnSuelo { get; private set; }
+    public float DireccionHorizontal => direccionHorizontal;
 
     private void Awake()
     {
@@ -42,8 +45,8 @@ public class MovimientoRollyArena : MonoBehaviour
     {
         LeerEntrada();
 
-        contadorCoyote = EstaEnSuelo() ? tiempoCoyote : contadorCoyote - Time.deltaTime;
-        contadorBuffer -= Time.deltaTime;
+        EnSuelo = EstaEnSuelo();
+        contadorCoyote = EnSuelo ? tiempoCoyote : contadorCoyote - Time.deltaTime;
 
         if (contadorBuffer > 0f && contadorCoyote > 0f && Time.time >= empujadoHasta)
         {
